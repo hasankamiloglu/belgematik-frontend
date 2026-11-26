@@ -5,13 +5,19 @@
 // 3) Sonuç tablosu: her alanın değeri, güveni ve doğrulama sonucu + iş kuralları
 //
 // Bu ekran hiçbir kontrolü kendisi yapmaz; hepsi backend'de yapılır, burada sadece gösterilir.
+//
+// Hafta 10: Yöntem seçimi -> "Kural tabanlı" veya "Yapay zekâ (Gemini)".
+//   ŞEFFAFLIK: hangi yöntem / model / istem sürümü kullanıldı yazılır, modelin ham JSON
+//   çıktısı açılabilir. Düşük güvenli alanlar ⚠ ile işaretlenir (kullanıcı kontrol etmeli).
 
 import { useEffect, useState } from "react";
 import { belgeIsle, cikarimGetir, semalariGetir } from "../api/client.js";
 import KorumaliGorsel from "./KorumaliGorsel.jsx";
 
 // Hafta 9: OCR motorlarının ekranda görünen adları
-const MOTOR_ADLARI = { tesseract: "Tesseract (bilgisayarda)", ocr_space: "OCR.space (harici API)" };
+const MOTOR_ADLARI = { tesseract: "Tesseract (bilgisayarda)", ocr_space: "OCR.space (harici API)",
+                       yapay_zeka: "OCR yapılamadı" };
+const YONTEM_ADLARI = { kural: "Kural tabanlı", yapay_zeka: "Yapay zekâ" };
 
 // Alan adlarının ekranda okunacak hâli: toplam_tutar -> "Toplam tutar"
 const okunakli = (ad) => ad.charAt(0).toUpperCase() + ad.slice(1).replaceAll("_", " ");
@@ -32,6 +38,7 @@ export default function CikarimPenceresi({ belge, kapat, islendi }) {
   const [sonuc, setSonuc] = useState(null);
   const [calisiyor, setCalisiyor] = useState(false);
   const [hata, setHata] = useState("");
+  const [yontem, setYontem] = useState("kural"); // Hafta 10
 
   useEffect(() => {
     // Şema listesini al; belge daha önce işlendiyse son sonucu da getir
@@ -46,6 +53,7 @@ export default function CikarimPenceresi({ belge, kapat, islendi }) {
         .then((v) => {
           setSonuc(v);
           setSemaId(v.sema.id);
+          if (v.yontem) setYontem(v.yontem);
         })
         .catch(() => {}); // henüz sonuç yoksa sessizce geç
     }
@@ -55,7 +63,7 @@ export default function CikarimPenceresi({ belge, kapat, islendi }) {
     setCalisiyor(true);
     setHata("");
     try {
-      const v = await belgeIsle(belge.id, Number(semaId));
+      const v = await belgeIsle(belge.id, Number(semaId), yontem);
       setSonuc(v);
       islendi(); // listeyi yenile (belge durumu "İşlendi" olur)
     } catch (h) {
@@ -68,6 +76,8 @@ export default function CikarimPenceresi({ belge, kapat, islendi }) {
   const sorunlu = sonuc
     ? sonuc.alanlar.filter((a) => !a.gecerli_mi).length + sonuc.kural_sonuclari.filter((k) => !k.gecerli).length
     : 0;
+  // Hafta 10: kurallar geçse bile güveni düşük alanlar kontrol edilmeli
+  const dusukGuvenli = sonuc ? sonuc.alanlar.filter((a) => a.dusuk_guven).length : 0;
 
   return (
     <div className="modal-arka" onClick={kapat}>
@@ -88,6 +98,13 @@ export default function CikarimPenceresi({ belge, kapat, islendi }) {
               ))}
             </select>
           </label>
+          <label>
+            Yöntem
+            <select value={yontem} onChange={(e) => setYontem(e.target.value)}>
+              <option value="kural">Kural tabanlı</option>
+              <option value="yapay_zeka">Yapay zekâ (Gemini)</option>
+            </select>
+          </label>
           <button className="btn" onClick={isle} disabled={calisiyor || !semaId}>
             {calisiyor ? "Okunuyor…" : sonuc ? "Tekrar çıkar" : "Verileri çıkar"}
           </button>
@@ -101,17 +118,24 @@ export default function CikarimPenceresi({ belge, kapat, islendi }) {
             </div>
 
             <div className="cikarim-sonuc">
-              <div className={`sonuc ${sorunlu ? "uyari" : "basari"}`}>
+              <div className={`sonuc ${sorunlu || dusukGuvenli ? "uyari" : "basari"}`}>
                 {sorunlu ? (
                   <b>⚠ {sorunlu} sorun bulundu — kontrol edin</b>
+                ) : dusukGuvenli ? (
+                  <b>⚠ Kurallar geçti ama {dusukGuvenli} alanın güveni düşük — kontrol edin</b>
                 ) : (
                   <b>✓ Tüm alanlar ve kurallar doğrulandı</b>
                 )}
                 <span className="small">
-                  Şema: {sonuc.sema.ad} · OCR: {MOTOR_ADLARI[sonuc.ocr_motoru] || sonuc.ocr_motoru} · okuma güveni %
+                  Şema: {sonuc.sema.ad} · Yöntem: {YONTEM_ADLARI[sonuc.yontem] || sonuc.yontem}
+                  {sonuc.yontem === "yapay_zeka" && ` (${sonuc.ai_model}, istem ${sonuc.istem_surumu})`}
+                  {" "}· OCR: {MOTOR_ADLARI[sonuc.ocr_motoru] || sonuc.ocr_motoru} · okuma güveni %
                   {Math.round(sonuc.ocr_guveni * 100)}
                 </span>
               </div>
+
+              {/* Hafta 10: yapay zekâ kullanılamadıysa (anahtar yok, bozuk çıktı...) nedeni */}
+              {sonuc.ai_notu && <p className="info small">ℹ {sonuc.ai_notu}</p>}
 
               {/* Hafta 9: harici API çalışmadıysa ve yedek motor (Tesseract) kullanıldıysa nedeni */}
               {sonuc.ocr_notu && <p className="info small">ℹ {sonuc.ocr_notu}</p>}
@@ -123,16 +147,22 @@ export default function CikarimPenceresi({ belge, kapat, islendi }) {
                   </thead>
                   <tbody>
                     {sonuc.alanlar.map((a) => (
-                      <tr key={a.alan_adi} className={a.gecerli_mi ? "" : "satir-hatali"}>
+                      <tr key={a.alan_adi}
+                          className={!a.gecerli_mi ? "satir-hatali" : a.dusuk_guven ? "satir-dusuk" : ""}>
                         <td>
                           {okunakli(a.alan_adi)}
                           {a.zorunlu_mu && <span className="zorunlu" title="Zorunlu alan">*</span>}
                         </td>
                         <td><b>{goster(a)}</b></td>
-                        <td>{a.guven_skoru != null ? `%${Math.round(a.guven_skoru * 100)}` : "—"}</td>
+                        <td>
+                          {a.guven_skoru != null ? `%${Math.round(a.guven_skoru * 100)}` : "—"}
+                          {a.dusuk_guven && <span className="uyari-yazi" title="Düşük güven"> ⚠</span>}
+                        </td>
                         <td className="hucre-uzun">
                           {a.gecerli_mi ? <span className="ok-text">✓</span>
                             : <span className="err-text">✗ {a.hata_mesaji}</span>}
+                          {a.dusuk_guven && <div className="uyari-yazi">Düşük güven — kontrol edin</div>}
+                          {a.kaynak_notu && <div className="uyari-yazi">{a.kaynak_notu}</div>}
                         </td>
                       </tr>
                     ))}
@@ -158,6 +188,13 @@ export default function CikarimPenceresi({ belge, kapat, islendi }) {
                 <summary>OCR'ın okuduğu ham metin</summary>
                 <pre className="ham-metin">{sonuc.ham_metin}</pre>
               </details>
+              {/* Hafta 10 - ŞEFFAFLIK: yapay zekânın doğrulanmadan önceki ham cevabı */}
+              {sonuc.ai_ham_cikti && (
+                <details>
+                  <summary>Yapay zekânın ham JSON çıktısı</summary>
+                  <pre className="ham-metin">{JSON.stringify(sonuc.ai_ham_cikti, null, 2)}</pre>
+                </details>
+              )}
             </div>
           </div>
         )}

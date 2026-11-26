@@ -3,6 +3,7 @@
 // @yetki_gerekli("yonetici") ile korunur. Yönetici olmayan biri istek atarsa 403 alır.
 //
 // Hafta 9: "Harici OCR API" bölümü -> GET /api/yonetici/api-cagrilari
+// Hafta 10: aynı bölümde yapay zekâ (Gemini) modeli, maskeli anahtarı ve çağrıları da görünür.
 //   Seçili motor, MASKELİ anahtar (gerçek anahtar tarayıcıya hiç gelmez),
 //   son 24 saatin özeti ve son API çağrıları (hata türü, HTTP kodu, deneme, süre).
 
@@ -19,6 +20,8 @@ const HATA_TURLERI = {
   sunucu: "Servis hatası",
   yanit: "Bozuk cevap",
   dosya: "Dosya sorunu",
+  guvenlik: "Güvenlik engeli",   // Hafta 10
+  cikti: "Geçersiz AI çıktısı",  // Hafta 10
 };
 
 function ApiBolumu() {
@@ -40,13 +43,16 @@ function ApiBolumu() {
   return (
     <>
       <h2>
-        Harici OCR API{" "}
+        Harici API'ler (OCR + yapay zekâ){" "}
         <button className="btn btn-light btn-kucuk" onClick={yenile}>Yenile</button>
       </h2>
       <div className="grid">
         <div className="card stat"><span>Seçili motor</span><b>{veri.secili_motor}</b></div>
         <div className="card stat"><span>API anahtarı</span><b>{veri.anahtar || "tanımlı değil"}</b></div>
         <div className="card stat"><span>Dakika sınırı</span><b>{veri.dakika_siniri} çağrı</b></div>
+        {/* Hafta 10: yapay zekâ servisi */}
+        <div className="card stat"><span>Yapay zekâ modeli</span><b>{veri.yapay_zeka.model}</b></div>
+        <div className="card stat"><span>Yapay zekâ anahtarı</span><b>{veri.yapay_zeka.anahtar || "tanımlı değil"}</b></div>
         <div className="card stat">
           <span>Son 24 saat</span>
           <b>
@@ -60,15 +66,16 @@ function ApiBolumu() {
       <div className="table-wrap">
         <table>
           <thead>
-            <tr><th>Zaman</th><th>Kullanıcı</th><th>Belge</th><th>Sonuç</th><th>HTTP</th><th>Deneme</th><th>Süre</th><th>Mesaj</th></tr>
+            <tr><th>Zaman</th><th>Servis</th><th>Kullanıcı</th><th>Belge</th><th>Sonuç</th><th>HTTP</th><th>Deneme</th><th>Süre</th><th>Mesaj</th></tr>
           </thead>
           <tbody>
             {veri.cagrilar.length === 0 && (
-              <tr><td colSpan="8" className="muted">Henüz API çağrısı yok.</td></tr>
+              <tr><td colSpan="9" className="muted">Henüz API çağrısı yok.</td></tr>
             )}
             {veri.cagrilar.map((c) => (
               <tr key={c.id}>
                 <td>{tarih(c.tarih)}</td>
+                <td>{c.servis}</td>
                 <td>{c.email || "—"}</td>
                 <td>{c.belge_id ?? "—"}</td>
                 <td>

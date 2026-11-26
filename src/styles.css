@@ -184,3 +184,6 @@ details summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 
 /* --- Hafta 9: yönetici paneli, harici OCR API bölümü --- */
 .btn-kucuk { padding: 4px 12px; font-size: 13px; vertical-align: middle; margin-left: 8px; }
+
+/* --- Hafta 10: düşük güvenli alan satırı --- */
+.satir-dusuk td { background: #fffaf0; }

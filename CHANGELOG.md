@@ -3,6 +3,14 @@
 Sürümler **Anlamsal Sürümleme** (`MAJOR.MINOR.PATCH`) kuralına uyar. Ayrıntı: backend deposundaki CHANGELOG.
 Ara sürümde (vize) iki depo da **aynı numarayla** etiketlendi: `v0.7.0`. Böylece hangi frontend'in hangi backend ile çalıştığı bellidir.
 
+## [0.9.0] – Hafta 10 · Yapay zekâ ile veri çıkarımı 🏷️ `v0.9.0`
+### Eklendi
+- Veri çıkarma penceresinde **Yöntem** seçimi: Kural tabanlı / Yapay zekâ (Gemini)
+- Şeffaflık: kullanılan yöntem, model ve istem sürümü; yapay zekânın ham JSON çıktısı (açılır bölüm)
+- Düşük güvenli alanlar ⚠ ile işaretleniyor ve satır vurgulanıyor; alan notu (ör. "OCR metninde doğrulanamadı")
+- Yapay zekâ kullanılamadıysa nedeni bilgi kutusunda gösteriliyor
+- Yönetici paneli: yapay zekâ modeli, maskeli anahtar, çağrılarda servis sütunu, yeni hata türleri
+
 ## [0.8.0] – Hafta 9 · Harici OCR API 🏷️ `v0.8.0`
 ### Eklendi
 - Veri çıkarma penceresi hangi OCR motorunun kullanıldığını gösteriyor: "OCR.space (harici API)" veya "Tesseract (bilgisayarda)"

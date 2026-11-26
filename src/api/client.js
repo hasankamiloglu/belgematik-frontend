@@ -105,6 +105,7 @@ export const semalariGetir = () => istek("/semalar");
 export const semaOlustur = (sema) => istek("/semalar", { method: "POST", govde: sema });
 export const semaSil = (id) => istek(`/semalar/${id}`, { method: "DELETE" });
 /** Belgeyi seçilen şemayla işler: OCR -> alan eşleme -> doğrulama -> kayıt */
-export const belgeIsle = (belgeId, semaId) =>
-  istek(`/belgeler/${belgeId}/isle`, { method: "POST", govde: { sema_id: semaId } });
+// Hafta 10: yontem -> "kural" (Hafta 7 eşleyici) veya "yapay_zeka" (Gemini)
+export const belgeIsle = (belgeId, semaId, yontem = "kural") =>
+  istek(`/belgeler/${belgeId}/isle`, { method: "POST", govde: { sema_id: semaId, yontem } });
 export const cikarimGetir = (belgeId) => istek(`/belgeler/${belgeId}/cikarim`);
