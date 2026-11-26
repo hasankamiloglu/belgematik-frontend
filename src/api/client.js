@@ -75,6 +75,8 @@ export const girisYap = (email, parola) =>
 export const benKimim = () => istek("/auth/ben");
 export const cikisYap = () => istek("/auth/cikis", { method: "POST", govde: {} });
 export const yoneticiOzeti = () => istek("/yonetici/kullanicilar");
+// Hafta 9: harici OCR API durumu ve çağrı günlüğü (sadece yönetici)
+export const apiCagrilari = () => istek("/yonetici/api-cagrilari");
 
 // --- Hafta 6: belge yükleme ---
 /** Dosyayı yükler. FormData -> tarayıcının dosya gönderme biçimi (alan adı: "dosya") */

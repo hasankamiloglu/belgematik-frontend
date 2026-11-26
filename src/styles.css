@@ -181,3 +181,6 @@ details summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 .form-ikili { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
 .form-butonlar { display: flex; gap: 10px; flex-wrap: wrap; }
 @media (max-width: 640px) { .form-ikili { grid-template-columns: 1fr; } }
+
+/* --- Hafta 9: yönetici paneli, harici OCR API bölümü --- */
+.btn-kucuk { padding: 4px 12px; font-size: 13px; vertical-align: middle; margin-left: 8px; }

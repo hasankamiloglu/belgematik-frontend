@@ -1,9 +1,93 @@
 // YoneticiSayfasi.jsx - SADECE yöneticinin gördüğü sayfa.
 // Veriler GET /api/yonetici/kullanicilar adresinden gelir; bu adres backend'de
 // @yetki_gerekli("yonetici") ile korunur. Yönetici olmayan biri istek atarsa 403 alır.
+//
+// Hafta 9: "Harici OCR API" bölümü -> GET /api/yonetici/api-cagrilari
+//   Seçili motor, MASKELİ anahtar (gerçek anahtar tarayıcıya hiç gelmez),
+//   son 24 saatin özeti ve son API çağrıları (hata türü, HTTP kodu, deneme, süre).
 
 import { useEffect, useState } from "react";
-import { yoneticiOzeti } from "../api/client.js";
+import { apiCagrilari, yoneticiOzeti } from "../api/client.js";
+
+// Hata türlerinin Türkçe açıklaması (backend: app/services/ocr/harici_api.py)
+const HATA_TURLERI = {
+  anahtar_yok: "Anahtar tanımlı değil",
+  kimlik: "Anahtar geçersiz",
+  hiz_siniri: "Hız sınırı",
+  zaman_asimi: "Zaman aşımı",
+  baglanti: "Bağlantı yok",
+  sunucu: "Servis hatası",
+  yanit: "Bozuk cevap",
+  dosya: "Dosya sorunu",
+};
+
+function ApiBolumu() {
+  const [veri, setVeri] = useState(null);
+  const [hata, setHata] = useState("");
+
+  const yenile = () => {
+    setHata("");
+    apiCagrilari()
+      .then(setVeri)
+      .catch((h) => setHata(`${h.durum}: ${h.message}`));
+  };
+  useEffect(yenile, []);
+
+  if (hata) return <p className="error">{hata}</p>;
+  if (!veri) return <p className="muted">Yükleniyor…</p>;
+
+  const ozet = veri.son_24_saat;
+  return (
+    <>
+      <h2>
+        Harici OCR API{" "}
+        <button className="btn btn-light btn-kucuk" onClick={yenile}>Yenile</button>
+      </h2>
+      <div className="grid">
+        <div className="card stat"><span>Seçili motor</span><b>{veri.secili_motor}</b></div>
+        <div className="card stat"><span>API anahtarı</span><b>{veri.anahtar || "tanımlı değil"}</b></div>
+        <div className="card stat"><span>Dakika sınırı</span><b>{veri.dakika_siniri} çağrı</b></div>
+        <div className="card stat">
+          <span>Son 24 saat</span>
+          <b>
+            {ozet.toplam} çağrı · <span className="ok-text">{ozet.basarili} başarılı</span> ·{" "}
+            <span className="err-text">{ozet.hatali} hatalı</span>
+          </b>
+        </div>
+        <div className="card stat"><span>Ortalama süre</span><b>{ozet.ort_sure_ms} ms</b></div>
+      </div>
+
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Zaman</th><th>Kullanıcı</th><th>Belge</th><th>Sonuç</th><th>HTTP</th><th>Deneme</th><th>Süre</th><th>Mesaj</th></tr>
+          </thead>
+          <tbody>
+            {veri.cagrilar.length === 0 && (
+              <tr><td colSpan="8" className="muted">Henüz API çağrısı yok.</td></tr>
+            )}
+            {veri.cagrilar.map((c) => (
+              <tr key={c.id}>
+                <td>{tarih(c.tarih)}</td>
+                <td>{c.email || "—"}</td>
+                <td>{c.belge_id ?? "—"}</td>
+                <td>
+                  {c.durum === "basarili"
+                    ? <span className="ok-text">Başarılı</span>
+                    : <span className="err-text">{HATA_TURLERI[c.hata_turu] || c.hata_turu}</span>}
+                </td>
+                <td>{c.http_kodu ?? "—"}</td>
+                <td>{c.deneme_sayisi}</td>
+                <td>{c.sure_ms} ms</td>
+                <td className="small">{c.hata_mesaji || ""}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
 
 const tarih = (t) => (t ? new Date(t).toLocaleString("tr-TR") : "—");
 
@@ -44,6 +128,8 @@ export default function YoneticiSayfasi() {
           </tbody>
         </table>
       </div>
+
+      <ApiBolumu />
 
       <h2>Son giriş denemeleri</h2>
       <p className="muted small">Başarısız denemeler de kaydedilir. Parola asla kaydedilmez.</p>

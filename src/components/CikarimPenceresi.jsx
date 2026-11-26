@@ -10,6 +10,9 @@ import { useEffect, useState } from "react";
 import { belgeIsle, cikarimGetir, semalariGetir } from "../api/client.js";
 import KorumaliGorsel from "./KorumaliGorsel.jsx";
 
+// Hafta 9: OCR motorlarının ekranda görünen adları
+const MOTOR_ADLARI = { tesseract: "Tesseract (bilgisayarda)", ocr_space: "OCR.space (harici API)" };
+
 // Alan adlarının ekranda okunacak hâli: toplam_tutar -> "Toplam tutar"
 const okunakli = (ad) => ad.charAt(0).toUpperCase() + ad.slice(1).replaceAll("_", " ");
 
@@ -105,10 +108,13 @@ export default function CikarimPenceresi({ belge, kapat, islendi }) {
                   <b>✓ Tüm alanlar ve kurallar doğrulandı</b>
                 )}
                 <span className="small">
-                  Şema: {sonuc.sema.ad} · OCR: {sonuc.ocr_motoru} · okuma güveni %
+                  Şema: {sonuc.sema.ad} · OCR: {MOTOR_ADLARI[sonuc.ocr_motoru] || sonuc.ocr_motoru} · okuma güveni %
                   {Math.round(sonuc.ocr_guveni * 100)}
                 </span>
               </div>
+
+              {/* Hafta 9: harici API çalışmadıysa ve yedek motor (Tesseract) kullanıldıysa nedeni */}
+              {sonuc.ocr_notu && <p className="info small">ℹ {sonuc.ocr_notu}</p>}
 
               <div className="table-wrap">
                 <table>
