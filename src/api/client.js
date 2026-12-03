@@ -109,3 +109,12 @@ export const semaSil = (id) => istek(`/semalar/${id}`, { method: "DELETE" });
 export const belgeIsle = (belgeId, semaId, yontem = "kural") =>
   istek(`/belgeler/${belgeId}/isle`, { method: "POST", govde: { sema_id: semaId, yontem } });
 export const cikarimGetir = (belgeId) => istek(`/belgeler/${belgeId}/cikarim`);
+
+// Hafta 11 - Düzeltme arayüzü
+/** Bir alanı düzeltir (aynı değer gönderilirse "kontrol edildi" işaretlenir) */
+export const alanDuzelt = (belgeId, alanId, deger) =>
+  istek(`/belgeler/${belgeId}/cikarim/alanlar/${alanId}`, { method: "PATCH", govde: { deger } });
+/** Sonucu onaylar; sorun varsa 409 + ayrintilar (engellerin listesi) */
+export const cikarimOnayla = (belgeId) => istek(`/belgeler/${belgeId}/cikarim/onayla`, { method: "POST" });
+export const onayiKaldir = (belgeId) => istek(`/belgeler/${belgeId}/cikarim/onayi-kaldir`, { method: "POST" });
+export const duzeltmeGecmisi = (belgeId) => istek(`/belgeler/${belgeId}/cikarim/gecmis`);

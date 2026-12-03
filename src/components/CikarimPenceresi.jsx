@@ -9,28 +9,22 @@
 // Hafta 10: Yöntem seçimi -> "Kural tabanlı" veya "Yapay zekâ (Gemini)".
 //   ŞEFFAFLIK: hangi yöntem / model / istem sürümü kullanıldı yazılır, modelin ham JSON
 //   çıktısı açılabilir. Düşük güvenli alanlar ⚠ ile işaretlenir (kullanıcı kontrol etmeli).
+//
+// Hafta 11: DÜZELTME ARAYÜZÜ
+//   - Her satırda "Düzelt" (AlanSatiri.jsx); düşük güvenli alanda "✓ Doğru"
+//   - Kaydedilen değer backend'de doğrulanır; bütün kurallar yeniden çalışır ve tablo yenilenir
+//   - "Sonucu onayla" + düzeltme geçmişi (OnayBolumu.jsx). Onaylı kayıt kilitlidir.
 
 import { useEffect, useState } from "react";
-import { belgeIsle, cikarimGetir, semalariGetir } from "../api/client.js";
+import { alanDuzelt, belgeIsle, cikarimGetir, cikarimOnayla, onayiKaldir, semalariGetir } from "../api/client.js";
+import AlanSatiri from "./AlanSatiri.jsx";
 import KorumaliGorsel from "./KorumaliGorsel.jsx";
+import OnayBolumu from "./OnayBolumu.jsx";
 
 // Hafta 9: OCR motorlarının ekranda görünen adları
 const MOTOR_ADLARI = { tesseract: "Tesseract (bilgisayarda)", ocr_space: "OCR.space (harici API)",
                        yapay_zeka: "OCR yapılamadı" };
 const YONTEM_ADLARI = { kural: "Kural tabanlı", yapay_zeka: "Yapay zekâ" };
-
-// Alan adlarının ekranda okunacak hâli: toplam_tutar -> "Toplam tutar"
-const okunakli = (ad) => ad.charAt(0).toUpperCase() + ad.slice(1).replaceAll("_", " ");
-
-// Değerleri veri tipine göre Türkçe gösterir: 247.50 -> "247,50 TL", 2026-10-12 -> "12.10.2026"
-function goster(alan) {
-  if (alan.deger == null) return <span className="muted">— bulunamadı</span>;
-  if (alan.veri_tipi === "para")
-    return Number(alan.deger).toLocaleString("tr-TR", { minimumFractionDigits: 2 }) + " TL";
-  if (alan.veri_tipi === "tarih") return new Date(alan.deger).toLocaleDateString("tr-TR");
-  if (alan.alan_adi === "kdv_orani") return `%${alan.deger}`;
-  return alan.deger;
-}
 
 export default function CikarimPenceresi({ belge, kapat, islendi }) {
   const [semalar, setSemalar] = useState([]);
@@ -73,11 +67,38 @@ export default function CikarimPenceresi({ belge, kapat, islendi }) {
     }
   }
 
+  // Hafta 11: düzeltme ve onay. Hatalar ilgili satırda/bölümde gösterilsin diye fırlatılır.
+  async function alanKaydet(alanId, deger) {
+    setSonuc(await alanDuzelt(belge.id, alanId, deger));
+  }
+
+  async function onaylaTikla() {
+    setHata("");
+    try {
+      setSonuc(await cikarimOnayla(belge.id));
+      islendi();
+    } catch (h) {
+      setHata([h.message, ...(h.ayrintilar || [])].join(" · "));
+    }
+  }
+
+  async function onayiKaldirTikla() {
+    setHata("");
+    try {
+      setSonuc(await onayiKaldir(belge.id));
+      islendi();
+    } catch (h) {
+      setHata(h.message);
+    }
+  }
+
+  const onayli = sonuc?.durum === "onaylandi";
+
   const sorunlu = sonuc
     ? sonuc.alanlar.filter((a) => !a.gecerli_mi).length + sonuc.kural_sonuclari.filter((k) => !k.gecerli).length
     : 0;
   // Hafta 10: kurallar geçse bile güveni düşük alanlar kontrol edilmeli
-  const dusukGuvenli = sonuc ? sonuc.alanlar.filter((a) => a.dusuk_guven).length : 0;
+  const dusukGuvenli = sonuc ? sonuc.alanlar.filter((a) => a.dusuk_guven && !a.kontrol_edildi).length : 0;
 
   return (
     <div className="modal-arka" onClick={kapat}>
@@ -105,7 +126,8 @@ export default function CikarimPenceresi({ belge, kapat, islendi }) {
               <option value="yapay_zeka">Yapay zekâ (Gemini)</option>
             </select>
           </label>
-          <button className="btn" onClick={isle} disabled={calisiyor || !semaId}>
+          <button className="btn" onClick={isle} disabled={calisiyor || !semaId || onayli}
+                  title={onayli ? "Onaylanmış sonuç yeniden işlenemez" : ""}>
             {calisiyor ? "Okunuyor…" : sonuc ? "Tekrar çıkar" : "Verileri çıkar"}
           </button>
         </div>
@@ -118,11 +140,16 @@ export default function CikarimPenceresi({ belge, kapat, islendi }) {
             </div>
 
             <div className="cikarim-sonuc">
-              <div className={`sonuc ${sorunlu || dusukGuvenli ? "uyari" : "basari"}`}>
-                {sorunlu ? (
+              <div className={`sonuc ${!onayli && (sorunlu || sonuc.onay_engelleri.length) ? "uyari" : "basari"}`}>
+                {onayli ? (
+                  <b>✓ Sonuç onaylandı</b>
+                ) : sorunlu ? (
                   <b>⚠ {sorunlu} sorun bulundu — kontrol edin</b>
                 ) : dusukGuvenli ? (
                   <b>⚠ Kurallar geçti ama {dusukGuvenli} alanın güveni düşük — kontrol edin</b>
+                ) : sonuc.onay_engelleri.length ? (
+                  // Hafta 11: alanlar ve kurallar geçti ama onay kuralı engelliyor (ör. eski tarih)
+                  <b>⚠ Kurallar geçti ama onaylanamıyor — aşağıdaki nedenlere bakın</b>
                 ) : (
                   <b>✓ Tüm alanlar ve kurallar doğrulandı</b>
                 )}
@@ -143,28 +170,11 @@ export default function CikarimPenceresi({ belge, kapat, islendi }) {
               <div className="table-wrap">
                 <table>
                   <thead>
-                    <tr><th>Alan</th><th>Değer</th><th>Güven</th><th>Doğrulama</th></tr>
+                    <tr><th>Alan</th><th>Değer</th><th>Güven</th><th>Doğrulama</th><th></th></tr>
                   </thead>
                   <tbody>
                     {sonuc.alanlar.map((a) => (
-                      <tr key={a.alan_adi}
-                          className={!a.gecerli_mi ? "satir-hatali" : a.dusuk_guven ? "satir-dusuk" : ""}>
-                        <td>
-                          {okunakli(a.alan_adi)}
-                          {a.zorunlu_mu && <span className="zorunlu" title="Zorunlu alan">*</span>}
-                        </td>
-                        <td><b>{goster(a)}</b></td>
-                        <td>
-                          {a.guven_skoru != null ? `%${Math.round(a.guven_skoru * 100)}` : "—"}
-                          {a.dusuk_guven && <span className="uyari-yazi" title="Düşük güven"> ⚠</span>}
-                        </td>
-                        <td className="hucre-uzun">
-                          {a.gecerli_mi ? <span className="ok-text">✓</span>
-                            : <span className="err-text">✗ {a.hata_mesaji}</span>}
-                          {a.dusuk_guven && <div className="uyari-yazi">Düşük güven — kontrol edin</div>}
-                          {a.kaynak_notu && <div className="uyari-yazi">{a.kaynak_notu}</div>}
-                        </td>
-                      </tr>
+                      <AlanSatiri key={a.alan_id} alan={a} kilitli={onayli} kaydet={alanKaydet} />
                     ))}
                   </tbody>
                 </table>
@@ -182,6 +192,10 @@ export default function CikarimPenceresi({ belge, kapat, islendi }) {
                   </ul>
                 </>
               )}
+
+              {/* Hafta 11: onay akışı + düzeltme geçmişi */}
+              <OnayBolumu belgeId={belge.id} sonuc={sonuc}
+                          onayla={onaylaTikla} onayiKaldir={onayiKaldirTikla} />
 
               {/* details -> tıklayınca açılan bölüm */}
               <details>

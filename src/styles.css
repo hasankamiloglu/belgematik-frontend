@@ -187,3 +187,12 @@ details summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 
 /* --- Hafta 10: düşük güvenli alan satırı --- */
 .satir-dusuk td { background: #fffaf0; }
+
+/* --- Hafta 11: düzeltme arayüzü --- */
+.hucre-islem { white-space: nowrap; text-align: right; }
+.hucre-islem .btn + .btn { margin-left: 6px; }
+.duzelt-form input { width: 100%; min-width: 140px; padding: 6px 8px; font: inherit; }
+.rozet-duzeltildi { font-size: 12px; color: #5b2a86; }
+.onay-bolumu { margin: 16px 0; }
+.onay-satiri { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.onay-satiri .kurallar { margin: 4px 0 0; }

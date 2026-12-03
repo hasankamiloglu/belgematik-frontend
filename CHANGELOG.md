@@ -3,6 +3,16 @@
 Sürümler **Anlamsal Sürümleme** (`MAJOR.MINOR.PATCH`) kuralına uyar. Ayrıntı: backend deposundaki CHANGELOG.
 Ara sürümde (vize) iki depo da **aynı numarayla** etiketlendi: `v0.7.0`. Böylece hangi frontend'in hangi backend ile çalıştığı bellidir.
 
+## [0.10.0] – Hafta 11 · Düzeltme arayüzü 🏷️ `v0.10.0`
+### Eklendi
+- Çıkarım tablosunda her alan için **Düzelt** (satır içinde düzenleme, Enter ile kaydet); düşük güvenli alanda **✓ Doğru**
+- Backend'in doğrulama hatası ilgili satırın altında gösteriliyor (ör. "Vergi numarasının kontrol hanesi tutmuyor")
+- **Sonucu onayla** butonu; onaylanamıyorsa nedenleri listeleniyor. Onaylı kayıtta **Onayı kaldır**
+- **Düzeltme geçmişi**: zaman, alan, işlem, eski/yeni değer, kullanıcı
+- Yeni bileşenler: `AlanSatiri.jsx`, `OnayBolumu.jsx`
+### Değişti
+- Onaylı sonuçta "Tekrar çıkar" kapalı; düzeltilen alanda "✎ düzeltildi" rozeti
+
 ## [0.9.0] – Hafta 10 · Yapay zekâ ile veri çıkarımı 🏷️ `v0.9.0`
 ### Eklendi
 - Veri çıkarma penceresinde **Yöntem** seçimi: Kural tabanlı / Yapay zekâ (Gemini)
