@@ -3,6 +3,15 @@
 Sürümler **Anlamsal Sürümleme** (`MAJOR.MINOR.PATCH`) kuralına uyar. Ayrıntı: backend deposundaki CHANGELOG.
 Ara sürümde (vize) iki depo da **aynı numarayla** etiketlendi: `v0.7.0`. Böylece hangi frontend'in hangi backend ile çalıştığı bellidir.
 
+## [0.11.0] – Hafta 12 · Çıkarım kalitesi raporu 🏷️ `v0.11.0`
+### Eklendi
+- **Rapor** sayfası (`#/rapor`, menüde "Rapor"): süzgeçler (tarih aralığı, şema, yönetici için tüm kullanıcılar), uyarılar, özet kartları
+- Grafikler (kütüphanesiz, `Grafikler.jsx`): alan bazında doğruluk, güven kalibrasyonu, yöntem karşılaştırması (yatay yüzde çubukları, sabit 0–100 ölçek), günlük işlenen/onaylanan (SVG sütun grafiği, fareyle ipucu)
+- Her grafiğin "Tablo olarak göster" görünümü; her oranda n ve "az veri" etiketi
+- **CSV indir (Excel)** butonu
+### Düzeltildi
+- Varsayılan tarihler yerel saate göre (UTC kullanılsaydı Türkiye'de gece yarısından sonra bir gün geri kalırdı)
+
 ## [0.10.0] – Hafta 11 · Düzeltme arayüzü 🏷️ `v0.10.0`
 ### Eklendi
 - Çıkarım tablosunda her alan için **Düzelt** (satır içinde düzenleme, Enter ile kaydet); düşük güvenli alanda **✓ Doğru**

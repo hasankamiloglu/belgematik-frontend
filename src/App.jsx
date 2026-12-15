@@ -10,6 +10,7 @@
 //   #/panel     -> Kişisel panel      (giriş yapmış herkes)
 //   #/belgeler  -> Belge yükleme      (giriş yapmış herkes)  [Hafta 6]
 //   #/semalar   -> Şema tanımı        (giriş yapmış herkes)  [Hafta 7]
+//   #/rapor     -> Kalite raporu      (giriş yapmış herkes)  [Hafta 12]
 //   #/yonetici  -> Yönetici paneli    (sadece yönetici)
 
 import { useEffect } from "react";
@@ -23,6 +24,7 @@ import BelgelerSayfasi from "./pages/BelgelerSayfasi.jsx";
 import GirisSayfasi from "./pages/GirisSayfasi.jsx";
 import KayitSayfasi from "./pages/KayitSayfasi.jsx";
 import PanelSayfasi from "./pages/PanelSayfasi.jsx";
+import RaporSayfasi from "./pages/RaporSayfasi.jsx";
 import SemalarSayfasi from "./pages/SemalarSayfasi.jsx";
 import YoneticiSayfasi from "./pages/YoneticiSayfasi.jsx";
 
@@ -48,6 +50,12 @@ function Sayfa({ rota }) {
       return (
         <KorumaliSayfa>
           <SemalarSayfasi />
+        </KorumaliSayfa>
+      );
+    case "/rapor":
+      return (
+        <KorumaliSayfa>
+          <RaporSayfasi />
         </KorumaliSayfa>
       );
     case "/yonetici":

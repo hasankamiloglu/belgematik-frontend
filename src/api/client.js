@@ -102,6 +102,13 @@ export async function gorselAdresi(id, tur) {
 
 // --- Hafta 7: şemalar ve belge işleme (OCR + alan eşleme + doğrulama) ---
 export const semalariGetir = () => istek("/semalar");
+
+// Hafta 12 - Çıkarım kalitesi raporu. Boş süzgeçler adrese eklenmez.
+const sorgu = (f) => new URLSearchParams(Object.entries(f).filter(([, v]) => v)).toString();
+/** Rapor (JSON). f = { baslangic, bitis, sema_id, kapsam } */
+export const kaliteRaporu = (f) => istek(`/rapor/kalite?${sorgu(f)}`);
+/** Aynı rapor CSV dosyası olarak (blob) */
+export const kaliteRaporuCsv = (f) => istek(`/rapor/kalite.csv?${sorgu(f)}`, { ham: true });
 export const semaOlustur = (sema) => istek("/semalar", { method: "POST", govde: sema });
 export const semaSil = (id) => istek(`/semalar/${id}`, { method: "DELETE" });
 /** Belgeyi seçilen şemayla işler: OCR -> alan eşleme -> doğrulama -> kayıt */
