@@ -3,6 +3,12 @@
 Sürümler **Anlamsal Sürümleme** (`MAJOR.MINOR.PATCH`) kuralına uyar. Ayrıntı: backend deposundaki CHANGELOG.
 Ara sürümde (vize) iki depo da **aynı numarayla** etiketlendi: `v0.7.0`. Böylece hangi frontend'in hangi backend ile çalıştığı bellidir.
 
+## [1.0.0] – Hafta 15 · FİNAL SÜRÜM 🏷️ `v1.0.0`
+Yeni özellik yok; demo provasında bulunan iki küçük düzeltme.
+- **H15-1** Düzelt kutusu açılınca eski değer seçili geliyor; yeni yazılan onun yerine geçiyor (eskiden "25,0015,00" oluyordu)
+- **H15-2** Ana sayfa artık olmayan "Excel/JSON indirme" özelliğini vaat etmiyor; adımlar: … → Onayla → Rapor
+- Sürüm 1.0.0, README final durumu
+
 ## [0.13.0] – Hafta 14 · Erişilebilirlik, dokümantasyon, dağıtım hazırlığı 🏷️ `v0.13.0`
 ### Eklendi
 - Ortak **Pencere** bileşeni (`Pencere.jsx`): Esc ile kapanır, açılınca odak pencereye gelir ve kapanınca geri döner, `role="dialog"`, arka sayfa kaymaz

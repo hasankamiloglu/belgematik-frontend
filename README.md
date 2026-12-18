@@ -7,7 +7,9 @@
 > - **[belgematik-backend](https://github.com/hasankamiloglu/belgematik-backend)**: Python + Flask API
 >
 > Frontend, verileri backend'den **HTTP istekleriyle (JSON)** alır.
-> Durum: **v0.13.0 – Dokümantasyon, erişilebilirlik ve dağıtım hazırlığı (Hafta 14)** 🏷️ Git etiketi `v0.13.0` · [CHANGELOG.md](CHANGELOG.md) · Her push'ta derleme GitHub Actions'ta kontrol edilir
+> Durum: **v1.0.0 – FİNAL SÜRÜM (Hafta 15)** 🏷️ Git etiketi `v1.0.0` · [CHANGELOG.md](CHANGELOG.md) · Her push'ta derleme GitHub Actions'ta kontrol edilir
+>
+> Final raporu ve demo: [final-rapor.md](https://github.com/hasankamiloglu/belgematik-backend/blob/main/docs/final-rapor.md) · [demo-senaryosu.md](https://github.com/hasankamiloglu/belgematik-backend/blob/main/docs/demo-senaryosu.md)
 >
 > Backend'in teknik dokümanı ve API belgesi: [teknik-dokuman.md](https://github.com/hasankamiloglu/belgematik-backend/blob/main/docs/teknik-dokuman.md) · [api.md](https://github.com/hasankamiloglu/belgematik-backend/blob/main/docs/api.md)
 

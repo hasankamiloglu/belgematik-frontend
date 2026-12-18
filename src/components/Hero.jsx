@@ -1,7 +1,9 @@
 // Hero.jsx - Ana sayfanın üstündeki tanıtım bölümü (başlık + açıklama + akış).
 
 // İşlem adımları: map() ile her biri için bir etiket oluşturulur.
-const ADIMLAR = ["Yükle", "OCR", "Alan eşleme", "Doğrula", "Düzelt", "Dışa aktar"];
+// Hafta 15 (H15-2): son adım "Dışa aktar" yerine gerçekte olan "Onayla" + "Rapor".
+// Belge verisini Excel/JSON indirme henüz yok; ana sayfa olmayan bir özelliği vaat etmesin.
+const ADIMLAR = ["Yükle", "OCR", "Alan eşleme", "Doğrula", "Düzelt", "Onayla", "Rapor"];
 
 export default function Hero() {
   return (
@@ -9,8 +11,8 @@ export default function Hero() {
       <h1>Fişin fotoğrafını çek, verisi tabloya gelsin.</h1>
       <p className="lead">
         Belgematik; fiş, fatura ve kartvizit fotoğraflarından firma adı, vergi no,
-        tarih, KDV ve toplam gibi alanları otomatik çıkarır, doğrular ve
-        Excel/JSON olarak verir. KOBİ'ler ve muhasebeciler için.
+        tarih, KDV ve toplam gibi alanları otomatik çıkarır ve doğrular; siz kontrol edip
+        onaylarsınız, kalite raporu Excel'e (CSV) aktarılır. KOBİ'ler ve muhasebeciler için.
       </p>
       <div className="flow">
         {ADIMLAR.map((adim, i) => (

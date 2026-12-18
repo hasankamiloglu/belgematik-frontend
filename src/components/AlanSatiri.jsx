@@ -75,8 +75,12 @@ export default function AlanSatiri({ alan, kilitli, kaydet }) {
       <td>
         {duzenleniyor ? (
           <form className="duzelt-form" onSubmit={(e) => { e.preventDefault(); gonder(metin); }}>
-            {/* Hafta 14: Esc düzenlemeyi iptal eder (pencereyi kapatmaz: stopPropagation) */}
-            <input autoFocus value={metin} placeholder={IPUCU[alan.veri_tipi] || ""}
+            {/* Hafta 14: Esc düzenlemeyi iptal eder (pencereyi kapatmaz: stopPropagation)
+                Hafta 15 (H15-1, demo provasında bulundu): kutu açılınca eski değer SEÇİLİ gelir;
+                yazmaya başlayınca eskisinin yerine geçer. Eskiden imleç sona konuyordu ve
+                "25,00" yazılı kutuya "15,00" yazınca "25,0015,00" oluyordu. */}
+            <input autoFocus onFocus={(e) => e.target.select()}
+                   value={metin} placeholder={IPUCU[alan.veri_tipi] || ""}
                    aria-label={`${okunakli(alan.alan_adi)} için yeni değer`}
                    onKeyDown={(e) => {
                      if (e.key === "Escape") { e.stopPropagation(); setDuzenleniyor(false); setHata(""); }
