@@ -41,6 +41,18 @@ export default function YuklemeAlani({ onDosya, yukleniyor }) {
         kontrolEtVeGonder(e.dataTransfer.files[0]);
       }}
       onClick={() => !yukleniyor && girdi.current.click()}
+      // Hafta 14: eskiden sadece fareyle kullanılabiliyordu. Artık Tab ile odaklanıp
+      // Enter veya Boşluk tuşuyla dosya seçme penceresi açılabiliyor.
+      role="button"
+      tabIndex={0}
+      aria-label="Belge yükle: dosya seçmek için Enter'a basın"
+      aria-busy={yukleniyor}
+      onKeyDown={(e) => {
+        if ((e.key === "Enter" || e.key === " ") && !yukleniyor) {
+          e.preventDefault(); // boşluk tuşu sayfayı kaydırmasın
+          girdi.current.click();
+        }
+      }}
     >
       <input
         ref={girdi}
@@ -63,7 +75,7 @@ export default function YuklemeAlani({ onDosya, yukleniyor }) {
           <p className="muted small">PNG, JPG, PDF · en fazla 10 MB · her yükleme 1 kredi</p>
         </>
       )}
-      {hata && <p className="error" onClick={(e) => e.stopPropagation()}>{hata}</p>}
+      {hata && <p className="error" role="alert" onClick={(e) => e.stopPropagation()}>{hata}</p>}
     </div>
   );
 }

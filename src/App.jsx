@@ -28,6 +28,19 @@ import RaporSayfasi from "./pages/RaporSayfasi.jsx";
 import SemalarSayfasi from "./pages/SemalarSayfasi.jsx";
 import YoneticiSayfasi from "./pages/YoneticiSayfasi.jsx";
 
+// Hafta 14: her sayfanın sekme başlığı. Tarayıcı sekmesinde, geçmişte ve ekran okuyucuda
+// "Belgematik" yerine hangi sayfada olunduğu görünür.
+const BASLIKLAR = {
+  "/": "Ana sayfa",
+  "/giris": "Giriş",
+  "/kayit": "Kayıt ol",
+  "/panel": "Panelim",
+  "/belgeler": "Belgelerim",
+  "/semalar": "Şemalar",
+  "/rapor": "Kalite raporu",
+  "/yonetici": "Yönetici paneli",
+};
+
 function Sayfa({ rota }) {
   switch (rota) {
     case "/giris":
@@ -93,10 +106,21 @@ export default function App() {
     if (rota === "/" || rota === "/kayit") setBilgiMesaji("");
   }, [rota, setBilgiMesaji]);
 
+  // Hafta 14: sayfa değişince sekme başlığını güncelle ve sayfanın en üstüne çık
+  useEffect(() => {
+    document.title = `${BASLIKLAR[rota] || "Sayfa bulunamadı"} · Belgematik`;
+    window.scrollTo(0, 0);
+  }, [rota]);
+
   return (
     <>
+      {/* Hafta 14: klavye kullanıcıları için "menüyü atla" bağlantısı (Tab'a basınca görünür) */}
+      <a className="atla-link" href="#icerik" onClick={(e) => {
+        e.preventDefault(); // hash rotayı bozmasın; sadece odağı içeriğe taşı
+        document.getElementById("icerik")?.focus();
+      }}>İçeriğe geç</a>
       <Header />
-      <main className="container">
+      <main className="container" id="icerik" tabIndex={-1}>
         <Sayfa rota={rota} />
       </main>
       <footer className="footer">

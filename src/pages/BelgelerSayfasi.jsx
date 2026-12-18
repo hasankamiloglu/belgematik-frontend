@@ -82,7 +82,7 @@ export default function BelgelerSayfasi() {
 
       <YuklemeAlani onDosya={yukle} yukleniyor={yukleniyor} />
 
-      {hata && <p className="error">{hata}</p>}
+      {hata && <p className="error" role="alert">{hata}</p>}
 
       {sonuc && (
         <div className={`sonuc ${sonuc.kalite_uyarilari.length ? "uyari" : "basari"}`}>
@@ -100,7 +100,14 @@ export default function BelgelerSayfasi() {
       )}
 
       <h2>Yüklenen belgeler ({belgeler.length})</h2>
-      {belgeler.length === 0 && <p className="muted">Henüz belge yüklemediniz.</p>}
+      {belgeler.length === 0 && (
+        // Hafta 14: boş durum sadece "yok" demesin, ne yapılacağını da söylesin
+        <div className="bos-durum">
+          <p><b>Henüz belge yüklemediniz.</b></p>
+          <p className="muted small">Yukarıdaki alana bir fiş veya fatura fotoğrafı sürükleyin.
+            Sonra "Verileri çıkar" ile alanları okutabilirsiniz.</p>
+        </div>
+      )}
 
       <div className="belge-grid">
         {belgeler.map((b) => (

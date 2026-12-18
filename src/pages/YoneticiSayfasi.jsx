@@ -36,7 +36,7 @@ function ApiBolumu() {
   };
   useEffect(yenile, []);
 
-  if (hata) return <p className="error">{hata}</p>;
+  if (hata) return <p className="error" role="alert">{hata}</p>;
   if (!veri) return <p className="muted">Yükleniyor…</p>;
 
   const ozet = veri.son_24_saat;
@@ -108,7 +108,7 @@ export default function YoneticiSayfasi() {
       .catch((h) => setHata(`${h.durum}: ${h.message}`));
   }, []);
 
-  if (hata) return <p className="error">{hata}</p>;
+  if (hata) return <p className="error" role="alert">{hata}</p>;
   if (!veri) return <p className="muted">Yükleniyor…</p>;
 
   return (

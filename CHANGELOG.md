@@ -3,6 +3,22 @@
 Sürümler **Anlamsal Sürümleme** (`MAJOR.MINOR.PATCH`) kuralına uyar. Ayrıntı: backend deposundaki CHANGELOG.
 Ara sürümde (vize) iki depo da **aynı numarayla** etiketlendi: `v0.7.0`. Böylece hangi frontend'in hangi backend ile çalıştığı bellidir.
 
+## [0.13.0] – Hafta 14 · Erişilebilirlik, dokümantasyon, dağıtım hazırlığı 🏷️ `v0.13.0`
+### Eklendi
+- Ortak **Pencere** bileşeni (`Pencere.jsx`): Esc ile kapanır, açılınca odak pencereye gelir ve kapanınca geri döner, `role="dialog"`, arka sayfa kaymaz
+- Yükleme alanı klavyeyle kullanılabiliyor (Tab + Enter / Boşluk)
+- Her sayfanın sekme başlığı; menüde bulunulan sayfa `aria-current` ile işaretli
+- "İçeriğe geç" bağlantısı, `:focus-visible` odak çerçevesi, `prefers-reduced-motion`
+- Düzeltme kutusunda Esc = iptal; düzeltme kutusuna ekran okuyucu etiketi
+### Değişti
+- Hata mesajları `role="alert"`, bilgi mesajları `role="status"` (ekran okuyucu okur)
+- Backend kapalıyken "Failed to fetch" yerine Türkçe, yol gösteren mesaj
+- Boş belge listesi ne yapılacağını anlatıyor
+- README yeniden yazıldı (sayfalar, bileşenler, erişilebilirlik, canlıya alma); `.env.example`'a canlı adres notu
+
+## [0.12.0] – Hafta 13 · Test ve hata ayıklama 🏷️ `v0.12.0`
+- Frontend'de kod değişikliği yok; iki depo aynı sürümde kalsın diye etiketlendi.
+
 ## [0.11.0] – Hafta 12 · Çıkarım kalitesi raporu 🏷️ `v0.11.0`
 ### Eklendi
 - **Rapor** sayfası (`#/rapor`, menüde "Rapor"): süzgeçler (tarih aralığı, şema, yönetici için tüm kullanıcılar), uyarılar, özet kartları

@@ -24,7 +24,7 @@ export default function ModuleList() {
       {/* Koşullu gösterim: && -> soldaki doğruysa sağdakini göster */}
       {yukleniyor && <p className="muted">Yükleniyor…</p>}
       {hata && (
-        <p className="error">
+        <p className="error" role="alert">
           Modüller alınamadı. Backend çalışıyor mu? ({hata})
         </p>
       )}

@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { useOturum } from "../auth/OturumContext.jsx";
-import { git } from "../hooks/useHashRota.js";
+import { git, useHashRota } from "../hooks/useHashRota.js";
 import HealthBadge from "./HealthBadge.jsx";
 
 /** Oturumun bitmesine kalan süreyi "59 dk" biçiminde gösterir, her 30 sn'de bir yenilenir */
@@ -19,6 +19,10 @@ function KalanSure({ bitis }) {
 
 export default function Header() {
   const { kullanici, bitisZamani, cikis } = useOturum();
+  const rota = useHashRota();
+  // Hafta 14: bulunulan sayfanın bağlantısı işaretlenir (ekran okuyucu "şu anki sayfa" der,
+  // CSS ile de altı çizili görünür)
+  const aktif = (yol) => (rota === yol ? { "aria-current": "page" } : {});
 
   async function cikisTikla() {
     await cikis();
@@ -31,15 +35,15 @@ export default function Header() {
         <span className="brand-mark">B</span> Belgematik
       </a>
 
-      <nav className="nav">
+      <nav className="nav" aria-label="Ana menü">
         {kullanici ? (
           <>
-            <a href="#/panel">Panelim</a>
-            <a href="#/belgeler">Belgelerim</a>
-            <a href="#/semalar">Şemalar</a>
-            <a href="#/rapor">Rapor</a>
+            <a href="#/panel" {...aktif("/panel")}>Panelim</a>
+            <a href="#/belgeler" {...aktif("/belgeler")}>Belgelerim</a>
+            <a href="#/semalar" {...aktif("/semalar")}>Şemalar</a>
+            <a href="#/rapor" {...aktif("/rapor")}>Rapor</a>
             {/* Yönetici bağlantısı sadece yöneticiye görünür (asıl koruma backend'de) */}
-            {kullanici.yetki === "yonetici" && <a href="#/yonetici">Yönetici</a>}
+            {kullanici.yetki === "yonetici" && <a href="#/yonetici" {...aktif("/yonetici")}>Yönetici</a>}
             <span className="user">
               {kullanici.ad_soyad} <span className={`badge ${kullanici.yetki}`}>{kullanici.yetki}</span>
             </span>
@@ -48,7 +52,7 @@ export default function Header() {
           </>
         ) : (
           <>
-            <a href="#/giris">Giriş</a>
+            <a href="#/giris" {...aktif("/giris")}>Giriş</a>
             <a className="btn" href="#/kayit">Kayıt ol</a>
           </>
         )}

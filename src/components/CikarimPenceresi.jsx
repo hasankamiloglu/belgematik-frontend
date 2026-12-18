@@ -20,6 +20,7 @@ import { alanDuzelt, belgeIsle, cikarimGetir, cikarimOnayla, onayiKaldir, semala
 import AlanSatiri from "./AlanSatiri.jsx";
 import KorumaliGorsel from "./KorumaliGorsel.jsx";
 import OnayBolumu from "./OnayBolumu.jsx";
+import Pencere from "./Pencere.jsx";
 
 // Hafta 9: OCR motorlarının ekranda görünen adları
 const MOTOR_ADLARI = { tesseract: "Tesseract (bilgisayarda)", ocr_space: "OCR.space (harici API)",
@@ -101,118 +102,113 @@ export default function CikarimPenceresi({ belge, kapat, islendi }) {
   const dusukGuvenli = sonuc ? sonuc.alanlar.filter((a) => a.dusuk_guven && !a.kontrol_edildi).length : 0;
 
   return (
-    <div className="modal-arka" onClick={kapat}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-baslik">
-          <h2>{belge.dosya_adi}</h2>
-          <button className="btn btn-light" onClick={kapat}>Kapat</button>
-        </div>
+    // Hafta 14: ortak Pencere bileşeni (Esc ile kapanır, klavye odağı, ekran okuyucu)
+    <Pencere baslik={belge.dosya_adi} kapat={kapat}>
 
-        <div className="isle-satiri">
-          <label>
-            Şema
-            <select value={semaId} onChange={(e) => setSemaId(e.target.value)}>
-              {semalar.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.ad} {s.sistem_semasi_mi ? "" : "(benim)"}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Yöntem
-            <select value={yontem} onChange={(e) => setYontem(e.target.value)}>
-              <option value="kural">Kural tabanlı</option>
-              <option value="yapay_zeka">Yapay zekâ (Gemini)</option>
-            </select>
-          </label>
-          <button className="btn" onClick={isle} disabled={calisiyor || !semaId || onayli}
-                  title={onayli ? "Onaylanmış sonuç yeniden işlenemez" : ""}>
-            {calisiyor ? "Okunuyor…" : sonuc ? "Tekrar çıkar" : "Verileri çıkar"}
-          </button>
-        </div>
-        {hata && <p className="error">{hata}</p>}
-
-        {sonuc && (
-          <div className="cikarim">
-            <div className="cikarim-gorsel">
-              <KorumaliGorsel belgeId={belge.id} tur="islenmis" alt="Ön işlenmiş görsel" />
-            </div>
-
-            <div className="cikarim-sonuc">
-              <div className={`sonuc ${!onayli && (sorunlu || sonuc.onay_engelleri.length) ? "uyari" : "basari"}`}>
-                {onayli ? (
-                  <b>✓ Sonuç onaylandı</b>
-                ) : sorunlu ? (
-                  <b>⚠ {sorunlu} sorun bulundu — kontrol edin</b>
-                ) : dusukGuvenli ? (
-                  <b>⚠ Kurallar geçti ama {dusukGuvenli} alanın güveni düşük — kontrol edin</b>
-                ) : sonuc.onay_engelleri.length ? (
-                  // Hafta 11: alanlar ve kurallar geçti ama onay kuralı engelliyor (ör. eski tarih)
-                  <b>⚠ Kurallar geçti ama onaylanamıyor — aşağıdaki nedenlere bakın</b>
-                ) : (
-                  <b>✓ Tüm alanlar ve kurallar doğrulandı</b>
-                )}
-                <span className="small">
-                  Şema: {sonuc.sema.ad} · Yöntem: {YONTEM_ADLARI[sonuc.yontem] || sonuc.yontem}
-                  {sonuc.yontem === "yapay_zeka" && ` (${sonuc.ai_model}, istem ${sonuc.istem_surumu})`}
-                  {" "}· OCR: {MOTOR_ADLARI[sonuc.ocr_motoru] || sonuc.ocr_motoru} · okuma güveni %
-                  {Math.round(sonuc.ocr_guveni * 100)}
-                </span>
-              </div>
-
-              {/* Hafta 10: yapay zekâ kullanılamadıysa (anahtar yok, bozuk çıktı...) nedeni */}
-              {sonuc.ai_notu && <p className="info small">ℹ {sonuc.ai_notu}</p>}
-
-              {/* Hafta 9: harici API çalışmadıysa ve yedek motor (Tesseract) kullanıldıysa nedeni */}
-              {sonuc.ocr_notu && <p className="info small">ℹ {sonuc.ocr_notu}</p>}
-
-              <div className="table-wrap">
-                <table>
-                  <thead>
-                    <tr><th>Alan</th><th>Değer</th><th>Güven</th><th>Doğrulama</th><th></th></tr>
-                  </thead>
-                  <tbody>
-                    {sonuc.alanlar.map((a) => (
-                      <AlanSatiri key={a.alan_id} alan={a} kilitli={onayli} kaydet={alanKaydet} />
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {sonuc.kural_sonuclari.length > 0 && (
-                <>
-                  <h3>İş kuralları</h3>
-                  <ul className="kurallar">
-                    {sonuc.kural_sonuclari.map((k) => (
-                      <li key={k.kural} className={k.gecerli ? "ok-text" : "err-text"}>
-                        {k.gecerli ? "✓" : "✗"} <b>{k.kural}</b> — {k.mesaj}
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-
-              {/* Hafta 11: onay akışı + düzeltme geçmişi */}
-              <OnayBolumu belgeId={belge.id} sonuc={sonuc}
-                          onayla={onaylaTikla} onayiKaldir={onayiKaldirTikla} />
-
-              {/* details -> tıklayınca açılan bölüm */}
-              <details>
-                <summary>OCR'ın okuduğu ham metin</summary>
-                <pre className="ham-metin">{sonuc.ham_metin}</pre>
-              </details>
-              {/* Hafta 10 - ŞEFFAFLIK: yapay zekânın doğrulanmadan önceki ham cevabı */}
-              {sonuc.ai_ham_cikti && (
-                <details>
-                  <summary>Yapay zekânın ham JSON çıktısı</summary>
-                  <pre className="ham-metin">{JSON.stringify(sonuc.ai_ham_cikti, null, 2)}</pre>
-                </details>
-              )}
-            </div>
-          </div>
-        )}
+      <div className="isle-satiri">
+        <label>
+          Şema
+          <select value={semaId} onChange={(e) => setSemaId(e.target.value)}>
+            {semalar.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.ad} {s.sistem_semasi_mi ? "" : "(benim)"}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Yöntem
+          <select value={yontem} onChange={(e) => setYontem(e.target.value)}>
+            <option value="kural">Kural tabanlı</option>
+            <option value="yapay_zeka">Yapay zekâ (Gemini)</option>
+          </select>
+        </label>
+        <button className="btn" onClick={isle} disabled={calisiyor || !semaId || onayli}
+                title={onayli ? "Onaylanmış sonuç yeniden işlenemez" : ""}>
+          {calisiyor ? "Okunuyor…" : sonuc ? "Tekrar çıkar" : "Verileri çıkar"}
+        </button>
       </div>
-    </div>
+      {hata && <p className="error" role="alert">{hata}</p>}
+
+      {sonuc && (
+        <div className="cikarim">
+          <div className="cikarim-gorsel">
+            <KorumaliGorsel belgeId={belge.id} tur="islenmis" alt="Ön işlenmiş görsel" />
+          </div>
+
+          <div className="cikarim-sonuc">
+            <div className={`sonuc ${!onayli && (sorunlu || sonuc.onay_engelleri.length) ? "uyari" : "basari"}`}>
+              {onayli ? (
+                <b>✓ Sonuç onaylandı</b>
+              ) : sorunlu ? (
+                <b>⚠ {sorunlu} sorun bulundu — kontrol edin</b>
+              ) : dusukGuvenli ? (
+                <b>⚠ Kurallar geçti ama {dusukGuvenli} alanın güveni düşük — kontrol edin</b>
+              ) : sonuc.onay_engelleri.length ? (
+                // Hafta 11: alanlar ve kurallar geçti ama onay kuralı engelliyor (ör. eski tarih)
+                <b>⚠ Kurallar geçti ama onaylanamıyor — aşağıdaki nedenlere bakın</b>
+              ) : (
+                <b>✓ Tüm alanlar ve kurallar doğrulandı</b>
+              )}
+              <span className="small">
+                Şema: {sonuc.sema.ad} · Yöntem: {YONTEM_ADLARI[sonuc.yontem] || sonuc.yontem}
+                {sonuc.yontem === "yapay_zeka" && ` (${sonuc.ai_model}, istem ${sonuc.istem_surumu})`}
+                {" "}· OCR: {MOTOR_ADLARI[sonuc.ocr_motoru] || sonuc.ocr_motoru} · okuma güveni %
+                {Math.round(sonuc.ocr_guveni * 100)}
+              </span>
+            </div>
+
+            {/* Hafta 10: yapay zekâ kullanılamadıysa (anahtar yok, bozuk çıktı...) nedeni */}
+            {sonuc.ai_notu && <p className="info small">ℹ {sonuc.ai_notu}</p>}
+
+            {/* Hafta 9: harici API çalışmadıysa ve yedek motor (Tesseract) kullanıldıysa nedeni */}
+            {sonuc.ocr_notu && <p className="info small">ℹ {sonuc.ocr_notu}</p>}
+
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Alan</th><th>Değer</th><th>Güven</th><th>Doğrulama</th><th></th></tr>
+                </thead>
+                <tbody>
+                  {sonuc.alanlar.map((a) => (
+                    <AlanSatiri key={a.alan_id} alan={a} kilitli={onayli} kaydet={alanKaydet} />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {sonuc.kural_sonuclari.length > 0 && (
+              <>
+                <h3>İş kuralları</h3>
+                <ul className="kurallar">
+                  {sonuc.kural_sonuclari.map((k) => (
+                    <li key={k.kural} className={k.gecerli ? "ok-text" : "err-text"}>
+                      {k.gecerli ? "✓" : "✗"} <b>{k.kural}</b> — {k.mesaj}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+
+            {/* Hafta 11: onay akışı + düzeltme geçmişi */}
+            <OnayBolumu belgeId={belge.id} sonuc={sonuc}
+                        onayla={onaylaTikla} onayiKaldir={onayiKaldirTikla} />
+
+            {/* details -> tıklayınca açılan bölüm */}
+            <details>
+              <summary>OCR'ın okuduğu ham metin</summary>
+              <pre className="ham-metin">{sonuc.ham_metin}</pre>
+            </details>
+            {/* Hafta 10 - ŞEFFAFLIK: yapay zekânın doğrulanmadan önceki ham cevabı */}
+            {sonuc.ai_ham_cikti && (
+              <details>
+                <summary>Yapay zekânın ham JSON çıktısı</summary>
+                <pre className="ham-metin">{JSON.stringify(sonuc.ai_ham_cikti, null, 2)}</pre>
+              </details>
+            )}
+          </div>
+        </div>
+      )}
+    </Pencere>
   );
 }

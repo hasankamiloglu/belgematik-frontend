@@ -39,12 +39,20 @@ async function istek(yol, { method = "GET", govde, ham = false } = {}) {
 
   // fetch -> tarayıcının internetten veri isteme fonksiyonu.
   // await -> cevap gelene kadar bekle (sayfa donmaz, arka planda bekler).
-  const cevap = await fetch(`${API_URL}${yol}`, {
-    method,
-    headers: basliklar,
-    // JSON.stringify -> JavaScript nesnesini JSON metnine çevirir
-    body: govde === undefined ? undefined : dosyaMi ? govde : JSON.stringify(govde),
-  });
+  let cevap;
+  try {
+    cevap = await fetch(`${API_URL}${yol}`, {
+      method,
+      headers: basliklar,
+      // JSON.stringify -> JavaScript nesnesini JSON metnine çevirir
+      body: govde === undefined ? undefined : dosyaMi ? govde : JSON.stringify(govde),
+    });
+  } catch {
+    // Hafta 14: backend kapalıysa/adres yanlışsa tarayıcı İngilizce "Failed to fetch" verir.
+    // Kullanıcıya ne yapacağını söyleyen Türkçe bir mesaj gösteriyoruz. (durum 0 = hiç cevap yok)
+    throw new ApiHatasi(
+      "Sunucuya ulaşılamadı. Backend çalışıyor mu? İnternet bağlantınızı kontrol edip tekrar deneyin.", 0);
+  }
 
   // ham=true -> JSON değil dosya (görsel) bekleniyor; başarılıysa olduğu gibi döndür
   if (ham && cevap.ok) return cevap.blob();

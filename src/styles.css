@@ -243,3 +243,23 @@ details summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 .ipucu { position: absolute; top: 4px; right: 4px; display: flex; flex-direction: column; gap: 2px;
          background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
          font-size: 13px; box-shadow: 0 4px 12px #0000001a; pointer-events: none; }
+
+/* ---- Hafta 14: erişilebilirlik ---- */
+/* Klavyeyle (Tab) gezilirken odaktaki öğe net görünsün. Fareyle tıklayınca çerçeve çıkmaz (:focus-visible). */
+a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--primary); outline-offset: 2px; border-radius: 6px;
+}
+main:focus { outline: none; }
+.modal:focus { outline: none; }
+/* "İçeriğe geç" bağlantısı: normalde ekran dışında, Tab ile odaklanınca sol üstte görünür */
+.atla-link { position: absolute; left: 8px; top: -60px; z-index: 20; background: var(--primary);
+  color: #fff; padding: 8px 14px; border-radius: 8px; text-decoration: none; }
+.atla-link:focus { top: 8px; }
+/* Hareket hassasiyeti olan kullanıcılar için animasyonları kapat */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+.nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.bos-durum { text-align: center; padding: 24px 12px; border: 2px dashed #e3e0ea; border-radius: 12px; }
+.bos-durum p { margin: 4px 0; }
+.drop:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }

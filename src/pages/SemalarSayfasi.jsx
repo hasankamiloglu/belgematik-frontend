@@ -69,7 +69,7 @@ export default function SemalarSayfasi() {
       </p>
 
       {hata && (
-        <div className="error">
+        <div className="error" role="alert">
           {hata.mesaj}
           {hata.ayrintilar.length > 0 && <ul>{hata.ayrintilar.map((a) => <li key={a}>{a}</li>)}</ul>}
         </div>

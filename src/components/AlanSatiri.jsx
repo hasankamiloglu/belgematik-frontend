@@ -75,7 +75,12 @@ export default function AlanSatiri({ alan, kilitli, kaydet }) {
       <td>
         {duzenleniyor ? (
           <form className="duzelt-form" onSubmit={(e) => { e.preventDefault(); gonder(metin); }}>
+            {/* Hafta 14: Esc düzenlemeyi iptal eder (pencereyi kapatmaz: stopPropagation) */}
             <input autoFocus value={metin} placeholder={IPUCU[alan.veri_tipi] || ""}
+                   aria-label={`${okunakli(alan.alan_adi)} için yeni değer`}
+                   onKeyDown={(e) => {
+                     if (e.key === "Escape") { e.stopPropagation(); setDuzenleniyor(false); setHata(""); }
+                   }}
                    onChange={(e) => setMetin(e.target.value)} disabled={bekliyor} />
           </form>
         ) : (
@@ -84,7 +89,7 @@ export default function AlanSatiri({ alan, kilitli, kaydet }) {
         {alan.duzeltildi_mi && !duzenleniyor && (
           <span className="rozet-duzeltildi" title="Kullanıcı düzeltti"> ✎ düzeltildi</span>
         )}
-        {hata && duzenleniyor && <div className="err-text small">{hata}</div>}
+        {hata && duzenleniyor && <div className="err-text small" role="alert">{hata}</div>}
       </td>
 
       <td>

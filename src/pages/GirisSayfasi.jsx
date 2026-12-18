@@ -30,7 +30,7 @@ export default function GirisSayfasi() {
   return (
     <section className="card form-card">
       <h1>Giriş yap</h1>
-      {bilgiMesaji && <p className="info">{bilgiMesaji}</p>}
+      {bilgiMesaji && <p className="info" role="status">{bilgiMesaji}</p>}
 
       <form onSubmit={gonder}>
         <label>
@@ -46,7 +46,7 @@ export default function GirisSayfasi() {
                  autoComplete="current-password" required />
         </label>
 
-        {hata && <p className="error">{hata}</p>}
+        {hata && <p className="error" role="alert">{hata}</p>}
 
         <button className="btn" disabled={gonderiliyor}>
           {gonderiliyor ? "Kontrol ediliyor…" : "Giriş yap"}
